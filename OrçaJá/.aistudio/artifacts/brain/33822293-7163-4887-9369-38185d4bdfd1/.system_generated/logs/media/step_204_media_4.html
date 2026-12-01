@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Novo Orçamento - OrçaJá</title>
+<!-- Tailwind CSS v3 with Plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Google Fonts for Inter & DM Sans -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0f7fa',
+              100: '#e1eef4',
+              200: '#b8dcfe',
+              500: '#0284c7',
+              700: '#093c52',
+              800: '#0b4d68',
+              900: '#062837',
+              dark: '#052331',
+            },
+            canvas: '#f8faff',
+            accentOrange: '#f97316',
+            accentGreen: '#10b981',
+            accentAmber: '#f59e0b'
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"DM Sans"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+<style data-purpose="custom-scroll-and-resets">
+    /* iOS smooth scroll & disable bounce highlight */
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    body {
+      background-color: #f8faff;
+      color: #1e293b;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    /* Hide scrollbars for horizontal lists */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+<meta content="mobile_tab" name="shell-type"/><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#f8faff] flex justify-center text-slate-800 antialiased selection:bg-brand-100">
+<!-- BEGIN: MobileDeviceFrame -->
+<div class="w-full max-w-[420px] min-h-screen flex flex-col bg-[#f8faff] relative pb-36 shadow-2xl border-x border-slate-100">
+<!-- BEGIN: TopBar -->
+<header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-100 px-4 py-2.5 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<a aria-label="Voltar" class="p-1.5 -ml-1 text-slate-500 hover:text-slate-800 active:scale-95 transition-transform" href="#">
+<svg class="w-5 h-5 stroke-[2.2]" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</a>
+<!-- Logo do OrçaJá -->
+<img alt="OrçaJá Logotipo" class="h-7 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBjTv_kPfH-kic7nSo-GQBwThKT6brZ4gOQ8sxJnhmZnXz48z42UrX2ij-8xKHOXkcEZQQnt02rasyWbhiPeHm2aITFuif9j52huw0ihwA65uM4nEsMlMMr8JVcNdOgHqhFW_WlWPin1r7J9m3LkZ2_l2R18e70teBuXj9f5B1IGtYe1b_jrYiPYqN7-o_vj138ROUFU1743Cgh5xhwGo4G-eQ9wBvtCXpbIpcnCtKOCzcYPK4LbHG7vA"/>
+</div>
+<!-- User & Notifications Right Action -->
+<div class="flex items-center gap-2">
+<button aria-label="Notificações" class="relative p-2 text-slate-600 hover:bg-slate-50 rounded-full transition-colors">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 bg-emerald-500 rounded-full ring-2 ring-white"></span>
+</button>
+<!-- Avatar Rodrigo Silva -->
+<div class="w-8 h-8 rounded-full bg-brand-800 text-white font-semibold text-xs flex items-center justify-center border border-white shadow-sm overflow-hidden" title="Rodrigo Silva - Eletricista">
+<span class="font-bold">RS</span>
+</div>
+</div>
+</header>
+<!-- END: TopBar -->
+<!-- BEGIN: MainContent -->
+<main class="px-4 pt-3 flex-1 space-y-4"><div class="flex flex-col w-full space-y-3 pb-6">
+<!-- Breadcrumbs & Status Context -->
+<div class="flex flex-col space-y-1 px-1">
+<div class="flex items-center gap-1.5 text-on-surface-variant font-label-sm text-label-sm">
+<span>Orçamentos</span>
+<span class="material-symbols-outlined text-[12px] opacity-60">chevron_right</span>
+<span>Novo Orçamento</span>
+<span class="material-symbols-outlined text-[12px] opacity-60">chevron_right</span>
+<span class="text-error font-semibold">Tentativa de Salvamento</span>
+</div>
+<div class="flex items-center justify-between">
+<h1 class="font-headline-md text-headline-md text-on-surface">Falha ao salvar orçamento</h1>
+<span class="px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-error animate-pulse"></span>
+        #0143
+      </span>
+</div>
+</div>
+<!-- Hero Alert Card (Delight & Reassurance) -->
+<div class="w-full bg-surface-container-lowest rounded-xl shadow-sm p-4 relative overflow-hidden">
+<div class="flex items-start gap-3">
+<div class="w-11 h-11 rounded-xl bg-error-container text-on-error-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-2xl">cloud_off</span>
+</div>
+<div class="flex-1 space-y-1">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-headline-sm text-on-surface">Não foi possível salvar</span>
+<span class="px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-on-tertiary-container"></span>
+            Não salvo
+          </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+          Instabilidade de conexão ou tempo limite excedido. <strong class="text-on-surface">Fique tranquilo:</strong> todos os seus dados foram preservados e estão a salvo neste celular.
+        </p>
+</div>
+</div>
+<!-- Quick Action Triggers within Error Card -->
+<div class="mt-4 pt-3 flex flex-col gap-2">
+<button class="w-full py-3 px-4 rounded-xl bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-sm transition-transform active:scale-[0.98]" id="retry-save-btn" onclick="triggerRetryAnimation()">
+<span class="material-symbols-outlined text-[20px]" id="retry-icon">sync</span>
+<span id="retry-label">Tentar salvar novamente</span>
+</button>
+<div class="grid grid-cols-2 gap-2">
+<button class="py-2.5 px-3 rounded-lg bg-surface-container text-on-surface font-label-md text-label-md flex items-center justify-center gap-1.5 hover:bg-surface-container-high transition-colors" onclick="saveOfflineFeedback()">
+<span class="material-symbols-outlined text-[18px] text-primary">save</span>
+<span>Salvar offline</span>
+</button>
+<button class="py-2.5 px-3 rounded-lg bg-surface-container text-on-surface font-label-md text-label-md flex items-center justify-center gap-1.5 hover:bg-surface-container-high transition-colors" onclick="continueEditingFeedback()">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">edit</span>
+<span>Continuar editando</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Safety Banner: Local Draft Protection -->
+<div class="w-full bg-secondary-container rounded-xl p-3 flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-surface-container-lowest text-secondary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+</div>
+<div class="flex-1">
+<p class="font-label-md text-label-md text-on-secondary-container">Memória Local Protegida</p>
+<p class="font-body-sm text-body-sm text-on-secondary-container opacity-90">Seu rascunho está 100% intacto no armazenamento do dispositivo.</p>
+</div>
+</div>
+<!-- Client Details Section Card -->
+<div class="w-full bg-surface-container-lowest rounded-xl shadow-sm p-4 space-y-3">
+<div class="flex items-center justify-between pb-1">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">person_pin</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Dados do Cliente</h2>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-low text-on-surface font-label-sm text-label-sm">
+        Confirmado
+      </span>
+</div>
+<div class="bg-surface-container-low rounded-lg p-3 space-y-2">
+<div class="flex items-start justify-between">
+<div>
+<p class="font-label-lg text-label-lg text-on-surface">Juliana Castro</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[14px] text-secondary">phone_iphone</span>
+            (71) 98765-4321
+          </p>
+</div>
+<a class="w-8 h-8 rounded-full bg-secondary text-on-secondary flex items-center justify-center hover:opacity-90" href="https://wa.me/5571987654321" target="_blank">
+<span class="material-symbols-outlined text-[16px]">chat</span>
+</a>
+</div>
+<div class="pt-1 flex items-start gap-1.5 text-on-surface-variant font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[16px] text-tertiary-container shrink-0 mt-0.5">location_on</span>
+<span class="line-clamp-2">Rua das Flores, 142, Pituaçu, Salvador - BA</span>
+</div>
+</div>
+</div>
+<!-- Budget Items Protected -->
+<div class="w-full bg-surface-container-lowest rounded-xl shadow-sm p-4 space-y-3">
+<div class="flex items-center justify-between pb-1">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">checklist</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Itens Retidos (3)</h2>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Prontos p/ sincronizar</span>
+</div>
+<div class="space-y-2">
+<!-- Item 1 -->
+<div class="p-3 bg-surface-container-low rounded-lg flex items-start justify-between gap-2">
+<div class="space-y-0.5">
+<p class="font-label-md text-label-md text-on-surface">Instalação de Ventiladores e Spots LED</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">1 un / serviço técnico especializado</p>
+</div>
+<span class="font-label-lg text-label-lg text-on-surface shrink-0">R$ 1.200,00</span>
+</div>
+<!-- Item 2 -->
+<div class="p-3 bg-surface-container-low rounded-lg flex items-start justify-between gap-2">
+<div class="space-y-0.5">
+<p class="font-label-md text-label-md text-on-surface">Cabo flexível de cobre 2,5mm²</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">2 rolos (100m cada)</p>
+</div>
+<span class="font-label-lg text-label-lg text-on-surface shrink-0">R$ 520,00</span>
+</div>
+<!-- Item 3 -->
+<div class="p-3 bg-surface-container-low rounded-lg flex items-start justify-between gap-2">
+<div class="space-y-0.5">
+<p class="font-label-md text-label-md text-on-surface">Troca de disjuntor bipolar em quadro</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">1 unidade Steck / DIN</p>
+</div>
+<span class="font-label-lg text-label-lg text-on-surface shrink-0">R$ 180,00</span>
+</div>
+</div>
+<!-- Financial Totals -->
+<div class="pt-2 space-y-1.5">
+<div class="flex justify-between items-center text-on-surface-variant font-body-sm text-body-sm">
+<span>Subtotal</span>
+<span>R$ 1.900,00</span>
+</div>
+<div class="flex justify-between items-center text-secondary font-body-sm text-body-sm">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">sell</span>
+          Desconto concedido
+        </span>
+<span>- R$ 100,00</span>
+</div>
+<div class="flex justify-between items-center pt-2 text-on-surface font-headline-sm text-headline-sm">
+<span>Valor Final</span>
+<span class="text-primary font-currency-display text-currency-display">R$ 1.800,00</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant pt-1">
+<strong class="text-on-surface">Condição:</strong> 50% na aprovação / 50% na entrega.
+      </p>
+</div>
+</div>
+<!-- Field Diagnostic & Practical Guidance Card -->
+<div class="w-full bg-surface-container-lowest rounded-xl shadow-sm p-4 space-y-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary-container text-[20px]">tips_and_updates</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Dicas de Conexão no Local</h3>
+</div>
+<ul class="space-y-2 font-body-sm text-body-sm text-on-surface-variant">
+<li class="flex items-start gap-2">
+<span class="material-symbols-outlined text-[16px] text-primary shrink-0 mt-0.5">wifi</span>
+<span>Verifique se o sinal Wi-Fi ou dados móveis (4G/5G) estão operando normalmente.</span>
+</li>
+<li class="flex items-start gap-2">
+<span class="material-symbols-outlined text-[16px] text-primary shrink-0 mt-0.5">offline_pin</span>
+<span>Você pode seguir atendendo: o orçamento não sumirá e sincronizará quando voltar o sinal.</span>
+</li>
+<li class="flex items-start gap-2">
+<span class="material-symbols-outlined text-[16px] text-primary shrink-0 mt-0.5">share</span>
+<span>Se preferir, copie os valores ou compartilhe os dados com o cliente pelo WhatsApp.</span>
+</li>
+</ul>
+<!-- Quick Tool Buttons -->
+<div class="pt-2 flex items-center gap-2">
+<button class="flex-1 py-2 px-3 rounded-lg bg-surface-container text-on-surface font-label-md text-label-md flex items-center justify-center gap-1.5 hover:bg-surface-container-high transition-colors" onclick="copyDraftSummary()">
+<span class="material-symbols-outlined text-[16px]">content_copy</span>
+<span>Copiar resumo</span>
+</button>
+<button class="flex-1 py-2 px-3 rounded-lg bg-secondary text-on-secondary font-label-md text-label-md flex items-center justify-center gap-1.5 hover:opacity-90 transition-opacity" onclick="shareViaWhatsApp()">
+<span class="material-symbols-outlined text-[16px]">send</span>
+<span>Enviar rascunho</span>
+</button>
+</div>
+</div>
+<!-- Toast Notification Container for Micro-actions -->
+<div class="fixed top-14 left-1/2 -translate-x-1/2 max-w-[340px] w-full px-4 py-2.5 rounded-xl bg-on-surface text-surface font-body-sm text-body-sm shadow-xl flex items-center justify-between gap-2 opacity-0 pointer-events-none transition-all duration-300 z-50" id="action-toast">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[20px]" id="toast-icon">check_circle</span>
+<span id="toast-text">Ação executada com sucesso!</span>
+</div>
+</div>
+</div>
+<script>
+  function showToast(message, icon = 'check_circle', isError = false) {
+    const toast = document.getElementById('action-toast');
+    const toastText = document.getElementById('toast-text');
+    const toastIcon = document.getElementById('toast-icon');
+
+    if (!toast || !toastText || !toastIcon) return;
+
+    toastText.textContent = message;
+    toastIcon.textContent = icon;
+    toastIcon.className = isError ? 'material-symbols-outlined text-error text-[20px]' : 'material-symbols-outlined text-secondary text-[20px]';
+
+    toast.classList.remove('opacity-0', 'pointer-events-none');
+    toast.classList.add('opacity-100');
+
+    setTimeout(() => {
+      toast.classList.remove('opacity-100');
+      toast.classList.add('opacity-0', 'pointer-events-none');
+    }, 2800);
+  }
+
+  function triggerRetryAnimation() {
+    const btn = document.getElementById('retry-save-btn');
+    const icon = document.getElementById('retry-icon');
+    const label = document.getElementById('retry-label');
+
+    if (!icon || !label || !btn) return;
+
+    icon.classList.add('animate-spin');
+    label.textContent = 'Conectando ao servidor...';
+    btn.disabled = true;
+
+    setTimeout(() => {
+      icon.classList.remove('animate-spin');
+      btn.disabled = false;
+      label.textContent = 'Tentar salvar novamente';
+      showToast('Sinal instável. Rascunho continua seguro localmente.', 'wifi_off', true);
+    }, 1800);
+  }
+
+  function saveOfflineFeedback() {
+    showToast('Salvo com sucesso na memória do aparelho!', 'offline_pin');
+  }
+
+  function continueEditingFeedback() {
+    showToast('Modo de edição habilitado.', 'edit');
+  }
+
+  function copyDraftSummary() {
+    const summary = "Orçamento OrçaJá #0143 - Juliana Castro | Total: R$ 1.800,00 (Ventiladores, Spots LED, Cabos 2,5mm² e Quadro elétrico).";
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(summary);
+    }
+    showToast('Resumo copiado para a área de transferência!', 'content_copy');
+  }
+
+  function shareViaWhatsApp() {
+    showToast('Preparando rascunho para envio WhatsApp...', 'send');
+  }
+</script></main>
+<!-- END: MainContent -->
+<!-- BEGIN: FixedBottomCTA -->
+<!-- Barra de Ação Principal Fixo (Acima do Menu de Abas) -->
+<div class="fixed bottom-14 left-0 right-0 max-w-[420px] mx-auto px-4 py-2.5 bg-white/95 backdrop-blur-md border-t border-slate-200/80 z-30 flex items-center gap-2">
+<!-- Botão Secundário Rascunho -->
+<button class="p-2.5 text-slate-600 bg-slate-100 hover:bg-slate-200 active:scale-95 rounded-xl border border-slate-200/80 flex items-center justify-center transition-colors" title="Salvar como Rascunho">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+<!-- CTA Principal: Gerar Proposta -->
+<button class="flex-1 bg-brand-800 hover:bg-brand-900 active:scale-[0.98] text-white py-3 px-4 rounded-xl font-bold text-sm tracking-wide shadow-md shadow-brand-900/25 flex items-center justify-center gap-2 transition-all">
+<svg class="w-4 h-4 text-sky-300" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"></path>
+</svg>
+<span>Gerar proposta</span>
+<svg class="w-4 h-4 opacity-80" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M14 5l7 7m0 0l-7 7m7-7H3" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+</div>
+<!-- END: FixedBottomCTA -->
+<!-- BEGIN: BottomNavigation -->
+<!-- Tab Bar Inferior Padrão do Sistema OrçaJá Mobile -->
+<nav aria-label="Navegação Principal" class="fixed bottom-0 left-0 right-0 max-w-[420px] mx-auto bg-white border-t border-slate-200 h-14 px-3 flex items-center justify-around z-40">
+<!-- Início -->
+<a class="flex flex-col items-center justify-center text-slate-400 hover:text-brand-800 py-1 flex-1" href="#">
+<svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="text-[10px] font-medium leading-none">Início</span>
+</a>
+<!-- Orçamentos (Ativo) -->
+<a class="flex flex-col items-center justify-center text-brand-800 py-1 flex-1 relative font-bold" href="#">
+<div class="relative">
+<svg class="w-5 h-5 mb-0.5 stroke-[2.2]" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="absolute -top-1 -right-2 bg-emerald-600 text-white text-[9px] font-black rounded-full h-3.5 w-3.5 flex items-center justify-center border border-white">3</span>
+</div>
+<span class="text-[10px] leading-none">Orçamentos</span>
+</a>
+<!-- Clientes -->
+<a class="flex flex-col items-center justify-center text-slate-400 hover:text-brand-800 py-1 flex-1" href="#">
+<svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="text-[10px] font-medium leading-none">Clientes</span>
+</a>
+<!-- Serviços -->
+<a class="flex flex-col items-center justify-center text-slate-400 hover:text-brand-800 py-1 flex-1" href="#">
+<svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+<path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="text-[10px] font-medium leading-none">Serviços</span>
+</a>
+</nav>
+<!-- END: BottomNavigation -->
+</div>
+<!-- END: MobileDeviceFrame -->
+</body></html>

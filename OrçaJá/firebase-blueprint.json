@@ -1,0 +1,397 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Perfil do prestador de serviços autônomo e contador sequencial de orçamentos.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "businessName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "specialty": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "city": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "nextProposalNumber": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "businessName",
+        "phone",
+        "specialty",
+        "city",
+        "nextProposalNumber",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Client": {
+      "title": "Client",
+      "description": "Cliente residencial cadastrado pelo prestador.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "contact": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 60
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "neighborhood": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "contact",
+        "email",
+        "neighborhood",
+        "address",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CatalogItem": {
+      "title": "CatalogItem",
+      "description": "Serviço ou material do catálogo do prestador.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "type": {
+          "type": "string",
+          "enum": ["servico", "material"]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "unitPrice": {
+          "type": "number"
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "type",
+        "description",
+        "unit",
+        "unitPrice",
+        "category",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Proposal": {
+      "title": "Proposal",
+      "description": "Orçamento / proposta comercial com controle de versões, substituição, validade e retornos.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "number": {
+          "type": "number"
+        },
+        "version": {
+          "type": "number"
+        },
+        "parentProposalId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "supersededByProposalId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "supersededByVersion": {
+          "type": "number"
+        },
+        "supersededAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "revisionReason": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAtISO": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Rascunho",
+            "Enviada",
+            "Aguardando resposta",
+            "Aprovada",
+            "Recusada",
+            "Expirada"
+          ]
+        },
+        "pendingFollowUp": {
+          "type": "boolean"
+        },
+        "clientId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "clientName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "clientContact": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 60
+        },
+        "clientNeighborhood": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "providerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "providerPhone": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "providerSpecialty": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "providerCity": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "items": {
+          "type": "array"
+        },
+        "subtotal": {
+          "type": "number"
+        },
+        "discountType": {
+          "type": "string",
+          "enum": ["fixed", "percent"]
+        },
+        "discountValue": {
+          "type": "number"
+        },
+        "discountAmount": {
+          "type": "number"
+        },
+        "total": {
+          "type": "number"
+        },
+        "paymentCondition": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "validityDays": {
+          "type": "number"
+        },
+        "issueDate": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "maxLength": 10
+        },
+        "validUntil": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "maxLength": 10
+        },
+        "sentAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "respondedAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "clientResponse": {
+          "type": "string",
+          "enum": ["", "aprovada", "ajuste_solicitado", "recusada"]
+        },
+        "clientNote": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "history": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "number",
+        "version",
+        "parentProposalId",
+        "status",
+        "pendingFollowUp",
+        "clientId",
+        "clientName",
+        "clientContact",
+        "clientNeighborhood",
+        "providerName",
+        "providerPhone",
+        "providerSpecialty",
+        "providerCity",
+        "title",
+        "items",
+        "subtotal",
+        "discountType",
+        "discountValue",
+        "discountAmount",
+        "total",
+        "paymentCondition",
+        "validityDays",
+        "issueDate",
+        "validUntil",
+        "sentAt",
+        "respondedAt",
+        "clientResponse",
+        "clientNote",
+        "notes",
+        "history",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Perfil privado do prestador autenticado e contador sequencial de orçamentos."
+    },
+    "/clients/{clientId}": {
+      "schema": {
+        "$ref": "#/entities/Client"
+      },
+      "description": "Clientes cadastrados pelo prestador (isolados por userId)."
+    },
+    "/catalogItems/{itemId}": {
+      "schema": {
+        "$ref": "#/entities/CatalogItem"
+      },
+      "description": "Catálogo de serviços e materiais do prestador (isolado por userId)."
+    },
+    "/proposals/{proposalId}": {
+      "schema": {
+        "$ref": "#/entities/Proposal"
+      },
+      "description": "Orçamentos e propostas com suporte a leitura pública individual por ID, versionamento/substituição e atualização restrita de resposta do cliente."
+    }
+  }
+}

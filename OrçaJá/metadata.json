@@ -1,0 +1,6 @@
+{
+  "name": "OrçaJá",
+  "description": "Orçamentos simples para quem trabalha — gestão de clientes, serviços, propostas e acompanhamento para prestadores de serviços residenciais autônomos.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,424 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Primitive helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Validation Blueprint: UserProfile
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+        'uid', 'displayName', 'email', 'businessName', 'phone',
+        'specialty', 'city', 'nextProposalNumber', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'uid', 'displayName', 'email', 'businessName', 'phone',
+        'specialty', 'city', 'nextProposalNumber', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.uid)
+      && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+      && data.email is string && data.email.size() <= 160
+      && data.businessName is string && data.businessName.size() <= 120
+      && data.phone is string && data.phone.size() <= 40
+      && data.specialty is string && data.specialty.size() <= 80
+      && data.city is string && data.city.size() <= 80
+      && data.nextProposalNumber is number && data.nextProposalNumber >= 1 && data.nextProposalNumber <= 1000000
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: Client
+    function isValidClient(data) {
+      return data.keys().hasAll([
+        'userId', 'name', 'contact', 'email', 'neighborhood',
+        'address', 'notes', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'userId', 'name', 'contact', 'email', 'neighborhood',
+        'address', 'notes', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.userId)
+      && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+      && data.contact is string && data.contact.size() >= 5 && data.contact.size() <= 60
+      && data.email is string && data.email.size() <= 160
+      && data.neighborhood is string && data.neighborhood.size() <= 120
+      && data.address is string && data.address.size() <= 200
+      && data.notes is string && data.notes.size() <= 500
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: CatalogItem
+    function isValidCatalogItem(data) {
+      return data.keys().hasAll([
+        'userId', 'type', 'description', 'unit', 'unitPrice',
+        'category', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'userId', 'type', 'description', 'unit', 'unitPrice',
+        'category', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.userId)
+      && data.type in ['servico', 'material']
+      && data.description is string && data.description.size() >= 2 && data.description.size() <= 140
+      && data.unit is string && data.unit.size() >= 1 && data.unit.size() <= 30
+      && data.unitPrice is number && data.unitPrice >= 0 && data.unitPrice <= 10000000
+      && data.category is string && data.category.size() <= 60
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: Proposal
+    function isValidProposalStatus(status) {
+      return status in [
+        'Rascunho',
+        'Enviada',
+        'Aguardando resposta',
+        'Aprovada',
+        'Recusada',
+        'Expirada'
+      ];
+    }
+
+    function isNotSuperseded(data) {
+      return data.get('supersededByProposalId', '') == '';
+    }
+
+    function isValidProposal(data) {
+      return data.keys().hasAll([
+        'userId', 'number', 'status', 'pendingFollowUp',
+        'clientId', 'clientName', 'clientContact', 'clientNeighborhood',
+        'providerName', 'providerPhone', 'providerSpecialty', 'providerCity',
+        'title', 'items', 'subtotal', 'discountType', 'discountValue',
+        'discountAmount', 'total', 'paymentCondition', 'validityDays',
+        'issueDate', 'validUntil', 'sentAt', 'respondedAt',
+        'clientResponse', 'clientNote', 'notes', 'history', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'userId', 'number', 'version', 'parentProposalId',
+        'supersededByProposalId', 'supersededByVersion', 'supersededAt',
+        'revisionReason', 'createdAtISO',
+        'status', 'pendingFollowUp',
+        'clientId', 'clientName', 'clientContact', 'clientNeighborhood',
+        'providerName', 'providerPhone', 'providerSpecialty', 'providerCity',
+        'title', 'items', 'subtotal', 'discountType', 'discountValue',
+        'discountAmount', 'total', 'paymentCondition', 'validityDays',
+        'issueDate', 'validUntil', 'sentAt', 'respondedAt',
+        'clientResponse', 'clientNote', 'notes', 'history', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.userId)
+      && data.number is number && data.number >= 1 && data.number <= 1000000
+      && (!('version' in data) || (data.version is number && data.version >= 1 && data.version <= 100))
+      && (!('parentProposalId' in data) || (data.parentProposalId is string && data.parentProposalId.size() <= 128))
+      && (!('supersededByProposalId' in data) || (data.supersededByProposalId is string && data.supersededByProposalId.size() <= 128))
+      && (!('supersededByVersion' in data) || (data.supersededByVersion is number && data.supersededByVersion >= 0 && data.supersededByVersion <= 100))
+      && (!('supersededAt' in data) || (data.supersededAt is string && data.supersededAt.size() <= 40))
+      && (!('revisionReason' in data) || (data.revisionReason is string && data.revisionReason.size() <= 300))
+      && (!('createdAtISO' in data) || (data.createdAtISO is string && data.createdAtISO.size() <= 40))
+      && isValidProposalStatus(data.status)
+      && data.pendingFollowUp is bool
+      && isValidId(data.clientId)
+      && data.clientName is string && data.clientName.size() >= 2 && data.clientName.size() <= 120
+      && data.clientContact is string && data.clientContact.size() >= 5 && data.clientContact.size() <= 60
+      && data.clientNeighborhood is string && data.clientNeighborhood.size() <= 120
+      && data.providerName is string && data.providerName.size() >= 1 && data.providerName.size() <= 120
+      && data.providerPhone is string && data.providerPhone.size() <= 40
+      && data.providerSpecialty is string && data.providerSpecialty.size() <= 80
+      && data.providerCity is string && data.providerCity.size() <= 80
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+      && data.items is list && data.items.size() >= 1 && data.items.size() <= 50
+      && data.items[0] is map
+      && data.items[0].quantity is number && data.items[0].quantity > 0
+      && data.items[0].unitPrice is number && data.items[0].unitPrice >= 0
+      && data.subtotal is number && data.subtotal >= 0 && data.subtotal <= 100000000
+      && data.discountType in ['fixed', 'percent']
+      && data.discountValue is number && data.discountValue >= 0 && data.discountValue <= 100000000
+      && (data.discountType != 'percent' || data.discountValue <= 100)
+      && data.discountAmount is number
+      && data.total is number
+      && math.round(data.discountAmount * 100) >= 0
+      && math.round(data.discountAmount * 100) <= math.round(data.subtotal * 100)
+      && math.round(data.total * 100) >= 0
+      && math.round(data.total * 100) <= math.round(data.subtotal * 100)
+      && math.abs(math.round(data.total * 100) - math.round((data.subtotal - data.discountAmount) * 100)) <= 1
+      && data.paymentCondition is string && data.paymentCondition.size() >= 1 && data.paymentCondition.size() <= 200
+      && data.validityDays is number && data.validityDays >= 1 && data.validityDays <= 365
+      && data.issueDate is string && data.issueDate.size() == 10 && data.issueDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+      && data.validUntil is string && data.validUntil.size() == 10 && data.validUntil.matches('^\\d{4}-\\d{2}-\\d{2}$')
+      && data.sentAt is string && data.sentAt.size() <= 40
+      && data.respondedAt is string && data.respondedAt.size() <= 40
+      && data.clientResponse in ['', 'aprovada', 'ajuste_solicitado', 'recusada']
+      && data.clientNote is string && data.clientNote.size() <= 500
+      && data.notes is string && data.notes.size() <= 500
+      && data.history is list && data.history.size() >= 1 && data.history.size() <= 50
+      && data.history[0] is map
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidOwnerProposalTransition(oldStatus, newStatus) {
+      return (oldStatus == newStatus)
+        || (oldStatus == 'Rascunho' && newStatus == 'Enviada')
+        || (oldStatus == 'Enviada' && newStatus in ['Aguardando resposta', 'Aprovada', 'Recusada', 'Expirada'])
+        || (oldStatus == 'Aguardando resposta' && newStatus in ['Aprovada', 'Recusada', 'Expirada']);
+    }
+
+    function isTerminalProposalStatus(status) {
+      return status in ['Aprovada', 'Recusada', 'Expirada'];
+    }
+
+    // /users/{userId}
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'businessName', 'phone', 'specialty', 'city', 'nextProposalNumber', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // /clients/{clientId}
+    match /clients/{clientId} {
+      allow get: if isSignedIn() && isValidId(clientId) && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(clientId)
+        && isValidClient(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(clientId)
+        && existing().userId == request.auth.uid
+        && isValidClient(incoming())
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'contact', 'email', 'neighborhood', 'address', 'notes', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser()
+        && isValidId(clientId)
+        && existing().userId == request.auth.uid;
+    }
+
+    // /catalogItems/{itemId}
+    match /catalogItems/{itemId} {
+      allow get: if isSignedIn() && isValidId(itemId) && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(itemId)
+        && isValidCatalogItem(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(itemId)
+        && existing().userId == request.auth.uid
+        && isValidCatalogItem(incoming())
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'type', 'description', 'unit', 'unitPrice', 'category', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser()
+        && isValidId(itemId)
+        && existing().userId == request.auth.uid;
+    }
+
+    // /proposals/{proposalId}
+    match /proposals/{proposalId} {
+      // Owner reads any own proposal; public /p/ID reads only one published proposal (never Rascunho)
+      allow get: if isValidId(proposalId) && (
+        (isSignedIn() && resource.data.get('userId', null) == request.auth.uid)
+        || (resource.data.get('status', '') in ['Enviada', 'Aguardando resposta', 'Aprovada', 'Recusada', 'Expirada'])
+      );
+      // List queries are strictly restricted to the owning provider
+      allow list: if isSignedIn() && resource.data.get('userId', null) == request.auth.uid;
+
+      // Create: only verified owner referencing an existing own client, never pre-superseded
+      allow create: if isVerifiedUser()
+        && isValidId(proposalId)
+        && isValidProposal(incoming())
+        && 'version' in incoming()
+        && 'parentProposalId' in incoming()
+        && isNotSuperseded(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/clients/$(incoming().clientId))
+        && get(/databases/$(database)/documents/clients/$(incoming().clientId)).data.userId == request.auth.uid;
+
+      // Update:
+      // Superseded proposals are strictly immutable (resource.data.get('supersededByProposalId', '') == '').
+      // A) Owner editing a Rascunho (or sending Rascunho -> Enviada)
+      // B) Owner managing Enviada / Aguardando resposta (status transitions, follow-up tag, history)
+      // C) Public Client View (/p/ID) writing ONLY response fields while status is Enviada or Aguardando resposta
+      // D) Owner marking an active or terminal proposal as superseded when a newer version exists
+      // E) Owner registering a post-expiration client return on an Expirada proposal without reactivating it
+      // F) Owner logging a contact note on Aprovada / Recusada without reopening negotiation
+      allow update: if isValidId(proposalId)
+        && isValidProposal(incoming())
+        && incoming().userId == resource.data.get('userId', null)
+        && (resource.data.get('createdAt', null) == null || incoming().createdAt == resource.data.get('createdAt', null))
+        && incoming().updatedAt == request.time
+        && resource.data.get('supersededByProposalId', '') == ''
+        && (
+          (
+            isVerifiedUser()
+            && resource.data.get('userId', null) == request.auth.uid
+            && !isTerminalProposalStatus(resource.data.get('status', ''))
+            && isNotSuperseded(incoming())
+            && resource.data.get('status', '') == 'Rascunho'
+            && incoming().status in ['Rascunho', 'Enviada']
+            && (
+              incoming().clientId == resource.data.get('clientId', '')
+              || (
+                exists(/databases/$(database)/documents/clients/$(incoming().clientId))
+                && get(/databases/$(database)/documents/clients/$(incoming().clientId)).data.userId == request.auth.uid
+              )
+            )
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'pendingFollowUp', 'clientId', 'clientName', 'clientContact',
+              'clientNeighborhood', 'providerName', 'providerPhone', 'providerSpecialty',
+              'providerCity', 'title', 'items', 'subtotal', 'discountType',
+              'discountValue', 'discountAmount', 'total', 'paymentCondition',
+              'validityDays', 'issueDate', 'validUntil', 'sentAt', 'notes',
+              'revisionReason', 'version', 'parentProposalId', 'createdAtISO',
+              'history', 'updatedAt'
+            ])
+          )
+          ||
+          (
+            isVerifiedUser()
+            && resource.data.get('userId', null) == request.auth.uid
+            && !isTerminalProposalStatus(resource.data.get('status', ''))
+            && isNotSuperseded(incoming())
+            && resource.data.get('status', '') in ['Enviada', 'Aguardando resposta']
+            && isValidOwnerProposalTransition(resource.data.get('status', ''), incoming().status)
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'pendingFollowUp', 'sentAt', 'respondedAt', 'clientResponse',
+              'clientNote', 'notes', 'history', 'updatedAt'
+            ])
+          )
+          ||
+          (
+            !isTerminalProposalStatus(resource.data.get('status', ''))
+            && isNotSuperseded(incoming())
+            && resource.data.get('status', '') in ['Enviada', 'Aguardando resposta']
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'pendingFollowUp', 'clientResponse', 'clientNote',
+              'respondedAt', 'history', 'updatedAt'
+            ])
+            && incoming().history.size() >= resource.data.get('history', []).size()
+            && (
+              (incoming().status == 'Aprovada' && incoming().clientResponse == 'aprovada' && incoming().pendingFollowUp == false)
+              ||
+              (incoming().status == 'Recusada' && incoming().clientResponse == 'recusada' && incoming().pendingFollowUp == false)
+              ||
+              (incoming().status == 'Aguardando resposta' && incoming().clientResponse == 'ajuste_solicitado' && incoming().pendingFollowUp == true && incoming().clientNote.size() >= 3)
+            )
+          )
+          ||
+          (
+            isVerifiedUser()
+            && resource.data.get('userId', null) == request.auth.uid
+            && incoming().status == resource.data.get('status', '')
+            && incoming().pendingFollowUp == false
+            && 'supersededByProposalId' in incoming()
+            && isValidId(incoming().supersededByProposalId)
+            && incoming().supersededByProposalId != proposalId
+            && 'supersededByVersion' in incoming()
+            && incoming().supersededByVersion is number
+            && incoming().supersededByVersion > resource.data.get('version', 1)
+            && 'supersededAt' in incoming()
+            && incoming().supersededAt is string
+            && incoming().supersededAt.size() >= 10
+            && incoming().supersededAt.size() <= 40
+            && exists(/databases/$(database)/documents/proposals/$(incoming().supersededByProposalId))
+            && get(/databases/$(database)/documents/proposals/$(incoming().supersededByProposalId)).data.userId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'supersededByProposalId', 'supersededByVersion', 'supersededAt',
+              'pendingFollowUp', 'history', 'updatedAt'
+            ])
+          )
+          ||
+          (
+            isVerifiedUser()
+            && isNotSuperseded(incoming())
+            && resource.data.get('userId', null) == request.auth.uid
+            && resource.data.get('status', '') == 'Expirada'
+            && incoming().status == 'Expirada'
+            && incoming().pendingFollowUp == false
+            && incoming().clientNote is string
+            && incoming().clientNote.size() >= 3
+            && incoming().clientNote.size() <= 500
+            && incoming().respondedAt is string
+            && incoming().respondedAt.size() >= 10
+            && incoming().respondedAt.size() <= 40
+            && incoming().history.size() >= resource.data.get('history', []).size()
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'clientNote', 'respondedAt', 'pendingFollowUp', 'history', 'updatedAt'
+            ])
+          )
+          ||
+          (
+            isVerifiedUser()
+            && isNotSuperseded(incoming())
+            && resource.data.get('userId', null) == request.auth.uid
+            && resource.data.get('status', '') in ['Aprovada', 'Recusada']
+            && incoming().status == resource.data.get('status', '')
+            && incoming().pendingFollowUp == false
+            && incoming().history.size() >= resource.data.get('history', []).size()
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'history', 'pendingFollowUp', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidId(proposalId)
+        && resource.data.get('userId', null) == request.auth.uid
+        && resource.data.get('status', '') == 'Rascunho'
+        && resource.data.get('supersededByProposalId', '') == '';
+    }
+  }
+}
